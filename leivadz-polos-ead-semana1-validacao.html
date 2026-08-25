@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leivadz — Polos EAD · Semana 1 de Validação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A1A1A;
+    --orange:#E8601A;
+    --gold:#C9962A;
+    --sand:#E8DCC8;
+    --off:#FAF7F2;
+    --muted:#8a8378;
+    --line:#e7e0d2;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'DM Sans', sans-serif;
+    background:var(--off);
+    color:var(--ink);
+    display:flex;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Syne', sans-serif; font-weight:800;}
+
+  #sidebar{
+    width:300px; min-width:300px;
+    background:var(--ink);
+    color:var(--off);
+    height:100vh;
+    position:sticky; top:0;
+    overflow-y:auto;
+    padding:26px 0 40px;
+  }
+  .brand{
+    padding:0 20px 22px;
+    border-bottom:1px solid #333029;
+    margin-bottom:16px;
+  }
+  .brand .b1{font-family:'Syne',sans-serif; font-weight:800; font-size:18px; letter-spacing:0.5px;}
+  .brand .b1 span{color:var(--orange);}
+  .brand .b2{font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-top:4px;}
+  .brand .b3{font-size:9.5px; color:var(--muted); margin-top:8px; line-height:1.5;}
+
+  .folder{margin-bottom:2px;}
+  .folder-head{
+    display:flex; align-items:center; gap:9px;
+    padding:10px 20px;
+    cursor:pointer;
+    font-size:13px; font-weight:700;
+    user-select:none;
+    color:var(--off);
+  }
+  .folder-head:hover{background:#252219;}
+  .folder-head .chev{
+    font-size:10px; color:var(--gold); transition:transform .15s;
+    width:10px; display:inline-block;
+  }
+  .folder-head.open .chev{transform:rotate(90deg);}
+  .folder-head .count{
+    margin-left:auto; font-size:10px; color:var(--muted); font-weight:400;
+  }
+  .folder-body{display:none; padding:2px 0 8px;}
+  .folder-body.open{display:block;}
+  .item{
+    padding:8px 20px 8px 42px;
+    font-size:12.5px;
+    color:#c9c3b6;
+    cursor:pointer;
+    border-left:2px solid transparent;
+  }
+  .item:hover{background:#252219; color:var(--off);}
+  .item.active{
+    background:#252219; color:var(--off);
+    border-left:2px solid var(--orange);
+    font-weight:700;
+  }
+  .item .tagdot{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--gold); margin-right:7px;
+  }
+
+  #main{flex:1; padding:44px 56px; max-width:820px;}
+  .crumbs{font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--orange); font-weight:700; margin-bottom:10px;}
+  .page-title{font-size:26px; line-height:1.3; margin-bottom:8px;}
+  .subtitle{font-size:13px; color:var(--muted); margin-bottom:18px; max-width:560px; line-height:1.6;}
+  .tagbar{display:flex; gap:8px; margin-bottom:26px; flex-wrap:wrap;}
+  .tag{
+    font-size:10px; letter-spacing:1px; text-transform:uppercase; font-weight:700;
+    padding:5px 11px; border:1px solid var(--gold); color:var(--ink); border-radius:2px;
+  }
+  .tag.alt{border-color:var(--orange); color:var(--orange);}
+
+  .block-label{
+    font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700;
+    color:var(--muted); margin:26px 0 10px;
+    border-bottom:2px solid var(--ink); padding-bottom:6px;
+  }
+
+  .fc-beat{
+    background:var(--white); border:1px solid var(--line); border-left:3px solid var(--orange);
+    padding:14px 18px; margin-bottom:8px; border-radius:2px;
+  }
+  .fc-beat .stage{font-size:11px; color:var(--orange); font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:5px;}
+  .fc-beat .say{font-size:14.5px; line-height:1.65;}
+  .fc-beat.onscreen{border-left-color:var(--gold);}
+  .fc-beat.onscreen .stage{color:var(--gold);}
+  .fc-beat.scene{border-left-color:var(--muted); background:#fbf9f5;}
+  .fc-beat.scene .stage{color:var(--muted);}
+  .fc-beat.scene .say{font-style:italic; color:#6b6459;}
+
+  .caption-box{
+    background:var(--ink); color:var(--off); padding:20px 22px; border-radius:2px;
+    font-size:13.5px; line-height:1.8; white-space:pre-line;
+  }
+  .caption-box .lbl{color:var(--gold); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; margin-bottom:10px; display:block;}
+
+  .home-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px;}
+  .home-card{
+    background:var(--white); border:1px solid var(--line); border-radius:2px; padding:20px;
+    cursor:pointer;
+  }
+  .home-card:hover{border-color:var(--orange);}
+  .home-card .hc-n{font-family:'Syne',sans-serif; font-weight:800; font-size:26px; color:var(--orange);}
+  .home-card .hc-t{font-weight:700; font-size:13px; margin-top:6px;}
+  .home-card .hc-d{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.5;}
+
+  .method-box{background:var(--white); border:1px solid var(--line); border-left:3px solid var(--gold); padding:18px 20px; margin-top:22px; font-size:12.5px; line-height:1.7; color:var(--ink); max-width:640px;}
+  .method-box b{color:var(--orange);}
+  .method-box + .method-box{margin-top:12px;}
+
+  table.matrix{width:100%; border-collapse:collapse; font-size:11.5px; margin-top:10px;}
+  table.matrix th{background:var(--ink); color:var(--off); padding:9px 8px; font-size:9.5px; text-transform:uppercase; letter-spacing:0.5px; text-align:left;}
+  table.matrix td{border:1px solid var(--line); padding:9px 8px; vertical-align:top; background:var(--white); font-size:11.5px; line-height:1.45;}
+  table.matrix td.emph{font-weight:700;}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:#3a362c; border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="brand">
+    <div class="b1">LEIV<span>ADZ</span></div>
+    <div class="b2">Polos de Graduação EAD</div>
+    <div class="b3">Semana 1 de validação · 6 formatos, 20 peças</div>
+  </div>
+
+  <div class="folder">
+    <div class="folder-head open" data-folder="f1">
+      <span class="chev">▸</span> Formato 1 — Kathy <span class="count">5</span>
+    </div>
+    <div class="folder-body open" id="f1"></div>
+  </div>
+
+  <div class="folder">
+    <div class="folder-head" data-folder="f2">
+      <span class="chev">▸</span> Formato 2 — Identificação Relâmpago <span class="count">3</span>
+    </div>
+    <div class="folder-body" id="f2"></div>
+  </div>
+
+  <div class="folder">
+    <div class="folder-head" data-folder="f3">
+      <span class="chev">▸</span> Formato 3 — LeivAdz Cru <span class="count">3</span>
+    </div>
+    <div class="folder-body" id="f3"></div>
+  </div>
+
+  <div class="folder">
+    <div class="folder-head" data-folder="f4">
+      <span class="chev">▸</span> Formato 4 — Hanah Adaptado <span class="count">3</span>
+    </div>
+    <div class="folder-body" id="f4"></div>
+  </div>
+
+  <div class="folder">
+    <div class="folder-head" data-folder="f5">
+      <span class="chev">▸</span> Formato 5 — Raio-X LeivAdz <span class="count">3</span>
+    </div>
+    <div class="folder-body" id="f5"></div>
+  </div>
+
+  <div class="folder">
+    <div class="folder-head" data-folder="f6">
+      <span class="chev">▸</span> Formato 6 — Tese LeivAdz <span class="count">3</span>
+    </div>
+    <div class="folder-body" id="f6"></div>
+  </div>
+</div>
+
+<div id="main"></div>
+
+<script>
+// ===================== FORMATO 1 — KATHY (leia a legenda) =====================
+const f1data = [
+{d:1, titulo:'"Lead ruim" — quebra de crença', tag:'Território: Lead',
+ blocks:[
+   {label:'Cena sugerida', cls:'scene', text:`Você trabalhando normalmente no computador. Pode ser analisando alguma campanha ou relatório. Sem falar com a câmera.`},
+   {label:'Texto na tela — 0–5s', cls:'onscreen', text:`Talvez o seu polo não esteja recebendo leads ruins.`},
+   {label:'Texto na tela — 5–10s', cls:'onscreen', text:`Talvez esteja perdendo leads bons.\nLeia a legenda ↓`},
+ ],
+ legenda:`"Os leads estão ruins."\nEssa é uma das conclusões mais rápidas quando uma campanha gera contatos, mas poucas matrículas.\nE sim: existem campanhas que atraem pessoas sem perfil.\nMas existe um erro perigoso em colocar toda a culpa na qualidade do lead:\nvocê deixa de investigar tudo o que aconteceu depois que ele chegou.\n\nAntes de dizer que um lead é ruim, eu olharia para pelo menos 5 pontos:\n\n1. Quanto tempo levou para ele receber a primeira resposta?\nQuem acabou de preencher um formulário está em um momento de interesse. Horas depois, essa intenção pode ser muito menor — e ele pode já ter conversado com outro polo.\n\n2. Como foi a primeira abordagem?\n"Olá, em que posso ajudar?" desperdiça boa parte do contexto que a campanha já criou.\n\n3. A conversa foi conduzida ou apenas respondida?\nAtendimento responde perguntas. Comercial conduz uma decisão.\n\n4. Houve follow-up de verdade?\nUma mensagem ignorada não significa necessariamente falta de interesse. O candidato trabalha, estuda, esquece, compara e adia.\n\n5. O que vocês chamam de "lead ruim"?\nSe todo mundo que não matriculou entra nessa categoria, vocês não têm um diagnóstico. Têm uma conclusão.\n\nO tráfego precisa trazer as pessoas certas.\nMas a operação precisa saber o que fazer quando elas chegam.\nAntes de aumentar orçamento, trocar público ou culpar a campanha, descubra:\nem qual etapa os seus candidatos estão sendo perdidos?\nEssa resposta vale mais do que simplesmente gerar mais leads.\n\nSalve este conteúdo para a próxima vez que ouvir: "o problema são os leads."`},
+
+{d:2, titulo:'Atendimento — custo invisível', tag:'Território: Atendimento',
+ blocks:[
+   {label:'Cena sugerida', cls:'scene', text:`Celular na mão, respondendo mensagens. Cena lateral ou por cima do ombro.`},
+   {label:'Texto na tela — 0–5s', cls:'onscreen', text:`Seu polo pode estar pagando por candidatos que ninguém está realmente atendendo.`},
+   {label:'Texto na tela — 5–10s', cls:'onscreen', text:`E o anúncio não é o problema.\nLeia a legenda ↓`},
+ ],
+ legenda:`Imagine pagar para encontrar alguém exatamente no momento em que essa pessoa está considerando começar uma graduação.\nEla vê o anúncio.\nClica.\nPreenche os dados.\nChega ao WhatsApp.\nE então encontra uma operação que demora, responde de forma genérica ou simplesmente não conduz a conversa.\n\nVocê pagou para criar uma oportunidade que sua própria operação desperdiçou.\n\nÉ por isso que geração de leads e atendimento não podem ser analisados separadamente.\nO candidato não enxerga:\nanúncio → marketing → CRM → comercial → matrícula.\nPara ele, tudo é uma única experiência.\n\nE existem pequenos atritos capazes de destruir uma boa campanha:\nDemorar demais para iniciar a conversa.\nMandar um texto enorme e padronizado.\nResponder apenas o que foi perguntado.\nNão entender qual curso ele procura e por quê.\nPassar o valor antes de construir contexto.\nFazer um follow-up e desistir.\nNão saber em que etapa cada candidato está.\n\nQuanto mais dinheiro você coloca na entrada de um processo assim, mais oportunidades consegue desperdiçar em escala.\n\nPor isso, uma das perguntas que mais importam para um gestor de polo não é apenas:\n"Quantos leads recebemos?"\nÉ:\n"O que aconteceu com cada um depois que chegou?"\n\nMarketing educacional não termina no formulário.\nA matrícula acontece depois dele.\n\nSe você administra um polo, envie este conteúdo para quem acompanha seus leads todos os dias.`},
+
+{d:3, titulo:'CPL — provocação com número', tag:'Território: Investimento / CPL',
+ blocks:[
+   {label:'Cena sugerida', cls:'scene', text:`Você olhando um relatório no notebook e fazendo uma expressão de "isso não conta a história inteira".`},
+   {label:'Texto na tela — 0–5s', cls:'onscreen', text:`Seu lead ficou mais barato.\nIsso não significa que sua campanha melhorou.`},
+   {label:'Texto na tela — 5–10s', cls:'onscreen', text:`Existe um número mais importante.\nLeia a legenda ↓`},
+ ],
+ legenda:`Imagine duas campanhas.\n\nCampanha A\nLead: R$ 8\n\nCampanha B\nLead: R$ 15\n\nOlhando apenas para isso, a primeira parece vencedora.\nAgora imagine que os leads da campanha A quase não avançam e os da campanha B geram proporcionalmente muito mais matrículas.\nDe repente, o lead "caro" pode ser o investimento mais eficiente.\n\nEsse é o problema de transformar CPL em objetivo final.\nO polo não compra leads.\nO polo compra oportunidades de matrícula.\n\nPor isso, reduzir o custo por lead sem acompanhar o restante do funil pode criar uma falsa sensação de performance.\n\nEu quero saber:\nQuantos leads foram atendidos?\nQuantos responderam?\nQuantos demonstraram interesse real?\nQuantos avançaram?\nQuantos se matricularam?\nQuanto foi investido?\n\nE, no final:\nquanto custou conquistar uma matrícula?\n\nA campanha precisa ser analisada até o resultado que importa para o negócio.\nPorque existe uma diferença enorme entre:\ngerar leads baratos\ne\ngerar matrículas de forma eficiente.\n\nDa próxima vez que alguém comemorar uma queda no CPL, faça uma pergunta:\n"E o custo por matrícula?"\nA resposta pode mudar completamente a leitura da campanha.`},
+
+{d:4, titulo:'Instagram do polo — conteúdo', tag:'Território: Conteúdo',
+ blocks:[
+   {label:'Cena sugerida', cls:'scene', text:`Você rolando o Instagram de um polo no celular. Não precisa mostrar nenhuma conta identificável.`},
+   {label:'Texto na tela — 0–5s', cls:'onscreen', text:`Pare de usar o Instagram do seu polo só para divulgar cursos.`},
+   {label:'Texto na tela — 5–10s', cls:'onscreen', text:`Catálogo não constrói desejo.\nLeia a legenda ↓`},
+ ],
+ legenda:`Administração.\nPedagogia.\nEnfermagem.\nLicenciaturas.\nBolsa de X%.\nInscrições abertas.\n\nSe praticamente todo conteúdo do polo fala disso, existe um problema:\nvocês estão falando com quem já está procurando um curso.\n\nMas existe uma audiência muito maior que ainda está pensando:\n"Será que vale a pena começar agora?"\n"Será que consigo conciliar?"\n"Estou velho demais para voltar a estudar?"\n"E se eu não acompanhar?"\n"Será que essa graduação realmente muda alguma coisa para mim?"\n"Como funciona estudar EAD na prática?"\n\nEssas pessoas não precisam primeiro de um catálogo.\nPrecisam de contexto para tomar uma decisão.\n\nO conteúdo do polo pode mostrar:\nhistórias de alunos;\nrotina real;\nmedos antes da matrícula;\nconquistas depois de começar;\ndúvidas que ninguém pergunta;\nbastidores;\nprofissões e possibilidades;\nvida de quem trabalha e estuda;\no que muda quando alguém decide parar de adiar.\n\nO curso continua aparecendo.\nMas agora ele aparece dentro de uma história que importa para o candidato.\n\nSeu Instagram não deveria servir apenas para dizer:\n"Temos este curso."\nEle deveria fazer alguém pensar:\n"Talvez esteja na hora de eu começar."\n\nEssa é uma diferença enorme.\n\nSalve para a próxima reunião de conteúdo do seu polo.`},
+
+{d:5, titulo:'Follow-up — oportunidade perdida', tag:'Território: Conversão / Follow-up',
+ blocks:[
+   {label:'Cena sugerida', cls:'scene', text:`Você olhando uma conversa no WhatsApp e depois bloqueando o celular.`},
+   {label:'Texto na tela — 0–5s', cls:'onscreen', text:`O candidato visualizou e não respondeu.\nIsso NÃO encerra a venda.`},
+   {label:'Texto na tela — 5–10s', cls:'onscreen', text:`Mas muitos polos param aqui.\nLeia a legenda ↓`},
+ ],
+ legenda:`Ele perguntou sobre o curso.\nVocês responderam.\nEle visualizou.\nSilêncio.\n\nDois dias depois:\n"Olá, ainda tem interesse?"\nSilêncio novamente.\nLead encerrado.\n\nSó existe um problema:\nvocês não sabem por que ele parou de responder.\n\nPode estar comparando instituições.\nPode ter ficado sem dinheiro naquele momento.\nPode estar esperando receber.\nPode ter conversado com a família.\nPode ter uma dúvida que não verbalizou.\nPode simplesmente ter aberto a mensagem enquanto trabalhava e esquecido de responder.\n\nSilêncio não é informação suficiente para concluir:\n"Não quer."\n\nÉ justamente por isso que follow-up não deveria significar repetir:\n"Ainda tem interesse?"\n\nUm bom acompanhamento cria um novo motivo para continuar a conversa.\nVocê pode retomar uma dúvida.\nTrazer uma informação relevante sobre o curso.\nRelembrar uma condição legítima que está terminando.\nResponder uma objeção comum.\nRetomar algo que o próprio candidato contou.\nOu simplesmente mudar a pergunta.\n\nO objetivo não é perseguir alguém até ele se matricular.\nÉ não abandonar uma oportunidade apenas porque a decisão não aconteceu na primeira conversa.\n\nO anúncio colocou o candidato na porta.\nA primeira mensagem abriu a conversa.\nMas muitas matrículas dependem do que acontece depois do silêncio.\n\nSe o seu polo investe em captação, vale olhar para uma métrica que pouca gente acompanha:\nquantas oportunidades vocês recuperam através do follow-up?`},
+];
+
+// ===================== FORMATO 2 — IDENTIFICAÇÃO RELÂMPAGO =====================
+const f2data = [
+{d:6, titulo:'HUMOR — "lead chegou"', tag:'Emoção: Humor / Identificação', duracao:'5–6 segundos',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Primeiro take: você olhando o celular feliz.\nSegundo take: muda imediatamente para expressão séria/preocupada.`},
+   {label:'Texto na tela', cls:'onscreen', text:`Quando entram 37 leads novos no fim de semana 😍`},
+   {label:'Corte', cls:'onscreen', text:`E segunda ninguém sabe quem respondeu quem 💀`},
+ ],
+ legenda:`Gerar lead é uma coisa.\nGerenciar oportunidade é outra.`},
+
+{d:7, titulo:'FRUSTRAÇÃO — "matriculado no concorrente"', tag:'Emoção: Dor / Frustração', duracao:'6 segundos',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Você olha o celular. Para. Olha para a câmera lentamente.\nSem precisar falar nada.`},
+   {label:'Texto na tela', cls:'onscreen', text:`Quando o candidato que "ia pensar"...\naparece matriculado no concorrente 7 dias depois.`},
+ ],
+ legenda:`Nem toda venda perdida aconteceu por causa do preço.\nÀs vezes, alguém simplesmente conduziu melhor a decisão.`},
+
+{d:8, titulo:'SATISFAÇÃO — "não era o tráfego"', tag:'Emoção: Satisfação / Alívio', duracao:'5–6 segundos',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Você e alguém da equipe olhando o computador. Pequena comemoração, toque de mão ou sorriso genuíno.`},
+   {label:'Texto na tela', cls:'onscreen', text:`Quando você para de culpar os leads...\ncorrige o funil...\ne as matrículas começam a aparecer. 🤝`},
+ ],
+ legenda:`Tem resultado que não vem de colocar mais dinheiro.\nVem de parar de desperdiçar as oportunidades que já chegam.`},
+];
+
+// ===================== FORMATO 3 — LEIVADZ CRU =====================
+const f3data = [
+{d:9, titulo:'"Lead ruim virou diagnóstico fácil"', tag:'Objetivo: Autoridade + quebra de crença',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Você sentada trabalhando. Abre a câmera como se tivesse interrompido o que estava fazendo para comentar algo.`},
+   {label:'Gancho falado', text:`"Eu acho muito perigoso quando um polo começa a falar que todo lead que não matricula é lead ruim."`},
+   {label:'Desenvolvimento', text:`Porque, a partir do momento que você coloca todo mundo nessa caixa, você para de investigar o que realmente aconteceu.\nQuanto tempo levou para esse candidato ser atendido?\nComo começou a conversa?\nAlguém fez follow-up?\nEle chegou a responder?\nQual foi a objeção?\nEm que momento ele sumiu?\n\nPorque pode ser que a campanha esteja trazendo pessoas erradas.\nClaro que pode.\nMas também pode ser que você esteja recebendo oportunidades boas e perdendo elas no caminho.\n\nEntão antes de trocar público, criativo ou aumentar investimento, eu faria uma coisa:\npegaria os leads que não matricularam e tentaria descobrir onde eles estão morrendo.\n\nPorque "lead ruim" não é diagnóstico.`},
+   {label:'Fechamento', text:`É conclusão. E conclusão sem investigar pode sair bem cara.`},
+ ],
+ legenda:`Antes de pedir mais leads, descubra o que aconteceu com os últimos.\nEsse diagnóstico muda muita coisa.`},
+
+{d:10, titulo:'"Eu olharia isso antes do tráfego"', tag:'Objetivo: Autoridade prática',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Em pé no escritório ou caminhando. Celular na mão. Bem natural.`},
+   {label:'Gancho falado', text:`"Se eu assumisse hoje um polo que está com dificuldade para matricular, sabe qual seria uma das primeiras coisas que eu pediria?"`},
+   {label:'Desenvolvimento', text:`As conversas do WhatsApp.\n\nAntes de falar que precisamos de mais campanha, eu quero entender o que acontece com a pessoa que já demonstrou interesse.\nPorque o anúncio pode fazer exatamente o trabalho dele:\nencontrar a pessoa, despertar interesse e gerar o contato.\n\nSó que depois ela recebe um "Olá, tudo bem? Em que posso ajudar?"\nAí você praticamente começa a venda do zero.\n\nEu quero ver abordagem.\nTempo de resposta.\nPerguntas.\nObjeções.\nFollow-up.\nE principalmente: em que ponto as pessoas estão parando de responder.`},
+   {label:'Fechamento', text:`Porque às vezes você está tentando resolver no tráfego um problema que está acontecendo no atendimento.`},
+ ],
+ legenda:`Marketing e comercial não podem funcionar como duas empresas diferentes.\nPrincipalmente em captação.`},
+
+{d:11, titulo:'"A métrica que eu perguntaria"', tag:'Objetivo: Educação + posicionamento',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Você olhando um relatório no computador. Vira para a câmera e fala.`},
+   {label:'Gancho falado', text:`"Se você me disser que seu polo está pagando R$ 8 por lead, eu ainda não sei se isso é bom."`},
+   {label:'Desenvolvimento', text:`Porque eu posso gerar um monte de lead barato que não vira nada.\nOu pagar mais caro por um contato que tem muito mais chance de matricular.\n\nEntão CPL é importante?\nÉ.\nMas ele sozinho não responde se a operação está saudável.\n\nEu quero acompanhar esse lead até o final.\nQuantos foram atendidos?\nQuantos responderam?\nQuantos avançaram?\nQuantos matricularam?\nE quanto custou colocar uma matrícula dentro do polo?`},
+   {label:'Fechamento', text:`Lead barato fica bonito no relatório.\nMatrícula é o que sustenta a operação.`},
+ ],
+ legenda:`Não otimize uma campanha inteira para deixar uma única métrica bonita.`},
+];
+
+// ===================== FORMATO 4 — HANAH ADAPTADO =====================
+const f4data = [
+{d:12, titulo:'O restaurante cheio', tag:'Objetivo: Retenção + analogia + autoridade',
+ blocks:[
+   {label:'Abertura', text:`"Esses dias eu fui a um restaurante que estava lotado.\nE mesmo assim fui embora sem comer."`},
+   {label:'Desenvolvimento', text:`Não foi pelo preço.\nNão foi pela comida.\nNem porque encontrei outro restaurante melhor.\n\nEu fui embora porque fiquei ali esperando sem saber se alguém ia me atender.\nE eu fiquei pensando como isso acontece no digital todos os dias.`},
+   {label:'Virada', text:`"Tem polo pagando para colocar centenas de pessoas na porta...\ne deixando essas pessoas esperando no WhatsApp."`},
+   {label:'Desenvolvimento 2', text:`Você fez a parte difícil.\nChamou atenção.\nDespertou interesse.\nFez a pessoa clicar.\nConseguiu os dados.\n\nSó que, quando ela finalmente levanta a mão e fala "eu quero saber mais", começa outra disputa:\nquem atende primeiro, quem entende melhor o que ela procura e quem conduz melhor a decisão.`},
+   {label:'Fechamento', text:`Não adianta colocar mais gente na porta se o problema está em quem já entrou.`},
+ ],
+ legenda:`Aquisição não termina quando o lead chega.\nAli começa uma nova etapa.`},
+
+{d:13, titulo:'O carrinho abandonado', tag:'Objetivo: Explicar follow-up sem parecer aula',
+ blocks:[
+   {label:'Cena inicial', cls:'scene', text:`Você coloca alguns produtos em um carrinho de compras online ou físico e depois simplesmente vai embora.`},
+   {label:'Gancho falado', text:`"Você já colocou alguma coisa no carrinho e não comprou?"`},
+   {label:'Desenvolvimento', text:`Provavelmente sim.\nE isso significa que você nunca quis aquele produto?\nNão.\n\nTalvez você estivesse comparando.\nTalvez achou que compraria depois.\nTalvez apareceu outra prioridade.\nTalvez simplesmente esqueceu.`},
+   {label:'Virada', text:`"Então por que quando um candidato pede informações sobre uma graduação e para de responder, a gente conclui tão rápido que ele perdeu o interesse?"`},
+   {label:'Desenvolvimento 2', text:`Nem todo silêncio significa "não".\nÀs vezes significa:\n"não agora".\n"ainda tenho uma dúvida".\n"estou comparando".\n"me chama de novo depois" — mesmo que ele nunca tenha dito isso.`},
+   {label:'Fechamento', text:`Follow-up existe porque intenção e decisão não acontecem necessariamente no mesmo momento.`},
+ ],
+ legenda:`O candidato não respondeu?\nAntes de arquivar, tente entender em qual ponto da decisão ele está.`},
+
+{d:14, titulo:'Dois baldes', tag:'Objetivo: Alcance + compreensão + autoridade',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Dois recipientes/baldes. Um deles tem pequenos furos ou alguma forma segura de representar vazamento. Você começa colocando água.`},
+   {label:'Gancho falado', text:`"Imagina que esses dois baldes são dois polos."`},
+   {label:'Desenvolvimento', text:`Os dois querem mais água.\nEntão esse aqui começa a colocar cada vez mais.\n[Você coloca água no recipiente que "vaza"]\n"Mais campanha.\nMais investimento.\nMais lead."\n[Mostra o vazamento]\n"Só que ele continua perdendo água."`},
+   {label:'Virada', text:`"O outro faz uma coisa diferente."\n[Mostra o segundo]\n"Antes de colocar mais, ele descobre onde está vazando."`},
+   {label:'Conexão', text:`No polo é igual.\nLead que demora para ser atendido.\nConversa que não é conduzida.\nFollow-up que não acontece.\nCandidato que ninguém recupera.\nTudo isso é vazamento.`},
+   {label:'Fechamento', text:`Às vezes crescer não começa colocando mais dinheiro em cima.\nComeça fechando os buracos.`},
+ ],
+ legenda:`Antes de aumentar a entrada, investigue as saídas.\nMais leads em um funil com vazamentos podem significar apenas mais desperdício.`},
+];
+
+// ===================== FORMATO 5 — RAIO-X LEIVADZ =====================
+const f5data = [
+{d:15, titulo:'300 leads e poucas matrículas', tag:'Objetivo: Demonstrar capacidade de diagnóstico',
+ blocks:[
+   {label:'Formato visual', cls:'scene', text:`Você diante de uma tela, quadro ou folha. Os números abaixo são um cenário hipotético para demonstração.`},
+   {label:'Gancho', text:`"Esse polo gerou 300 leads e fez 12 matrículas.\nVocê aumentaria o tráfego?"`},
+   {label:'Na tela', cls:'onscreen', text:`300 leads\n↓\n210 receberam contato\n↓\n105 responderam\n↓\n38 avançaram\n↓\n12 matricularam`},
+   {label:'Desenvolvimento', text:`"Eu não aumentaria nada ainda.\nPorque olhando esse funil, minha primeira pergunta seria:\no que aconteceu com essas 90 pessoas aqui?"\n[Aponta para a diferença entre leads e contatos]\n\n"Depois eu iria para essas 105 que foram atendidas, mas não responderam.\nComo foi a abordagem?\nQuanto tempo demoramos?\nDe onde vieram?\n\nDepois eu analisaria quem respondeu e não avançou.\nQual foi a objeção?\nPreço?\nCurso?\nMomento?\nAtendimento?\nConcorrência?"`},
+   {label:'Virada', text:`"O problema de olhar apenas para os 300 leads e as 12 matrículas é que você enxerga o começo e o fim.\nMas é no meio que está o diagnóstico."`},
+   {label:'Fechamento', text:`"Antes de colocar mais dinheiro para trazer gente nova, eu descobriria por que tanta gente que já chegou não avançou."`},
+ ],
+ legenda:`Um funil não serve apenas para mostrar quantas pessoas converteram.\nEle mostra onde investigar as que não converteram.\nE é essa informação que orienta a próxima decisão.\n\nMais orçamento?\nNovo criativo?\nOutro público?\nMelhor atendimento?\nFollow-up?\nOferta?\n\nSem diagnóstico, qualquer uma dessas decisões vira tentativa.\n\nNão escale o que você ainda não entendeu.`},
+
+{d:16, titulo:'"Os leads estão ruins"', tag:'Objetivo: Mostrar método de investigação',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Você recebe na tela ou em um papel: "Os leads estão ruins."`},
+   {label:'Gancho', text:`"Quando um polo me fala isso, eu não mexeria na campanha ainda."`},
+   {label:'Desenvolvimento', text:`"Primeiro eu tentaria descobrir o que 'ruim' significa."\n[Escreve:]\nNão responde?\nSem perfil?\nCurso errado?\nNão tem condição financeira?\nSó pergunta preço?\nNunca foi atendido?\n\n"Porque cada resposta aponta para um problema diferente."\n\n"Se muita gente não tem perfil, eu investigo segmentação, criativo e promessa."\n"Se tem perfil mas não responde, eu olho origem do lead, tempo e abordagem."\n"Se conversa mas não avança, começo a olhar atendimento, oferta e objeções."\n"Se demonstra interesse e depois desaparece, quero analisar follow-up."`},
+   {label:'Fechamento', text:`"'Lead ruim' descreve uma sensação.\nEu preciso descobrir a causa."`},
+   {label:'Texto final na tela', cls:'onscreen', text:`Diagnóstico antes da otimização.`},
+ ],
+ legenda:`Duas operações podem reclamar exatamente da mesma coisa e ter problemas completamente diferentes.\n\nÉ por isso que a primeira pergunta não deveria ser:\n"O que vamos mudar?"\n\nDeveria ser:\n"O que exatamente está acontecendo?"`},
+
+{d:17, titulo:'Raio-X de uma conversa', tag:'Objetivo: Autoridade comercial + conteúdo aplicável',
+ blocks:[
+   {label:'Cena', cls:'scene', text:`Uma conversa fictícia aparece na tela:\nCandidato: "Quanto custa Pedagogia?"\nPolo: "Olá! A mensalidade está R$ XXX com a bolsa."\nCandidato: "Tá bom, obrigada."\nFim.`},
+   {label:'Gancho', text:`"Tem um problema nessa conversa e não é o preço."`},
+   {label:'Desenvolvimento', text:`"O candidato entrou perguntando preço.\nE o atendimento simplesmente entregou o preço.\nTecnicamente, respondeu certo.\nComercialmente, descobriu absolutamente nada."\n[Na tela:]\nPor que Pedagogia?\nJá está pesquisando outras instituições?\nQuando pretende começar?\nO que pesa na decisão?\n\n"Não significa transformar o WhatsApp em interrogatório.\nSignifica entender que existe uma pessoa tomando uma decisão do outro lado."`},
+   {label:'Virada', text:`"Se sua conversa inteira pode ser substituída por uma tabela de preços, você não está conduzindo uma matrícula.\nEstá distribuindo informação."`},
+   {label:'Fechamento', text:`"Responder é atendimento.\nConduzir é venda."`},
+ ],
+ legenda:`Preço importa.\nMas quando a única coisa que o candidato conhece sobre sua proposta é o preço, você o ensinou a comparar exatamente por isso.\n\nO objetivo não é esconder valor.\nÉ construir contexto para a decisão.`},
+];
+
+// ===================== FORMATO 6 — TESE LEIVADZ =====================
+const f6data = [
+{d:18, titulo:'"Seu polo não precisa de mais leads"', tag:'Tese',
+ blocks:[
+   {label:'Tese', cls:'onscreen', text:`Seu polo talvez não precise de mais leads.`},
+   {label:'Cena', cls:'scene', text:`Falando diretamente para câmera. Cenário limpo. Sem muita edição.`},
+   {label:'Roteiro', text:`"Seu polo talvez não precise de mais leads.\nE eu sei que isso parece estranho vindo de uma empresa que trabalha com aquisição.\n\nMas pensa comigo:\nse você recebe 300 oportunidades e não sabe quantas foram atendidas, quantas responderam, quantas receberam follow-up e por que não matricularam...\no que exatamente outros 300 leads vão resolver?\n\nPode ser que você realmente precise aumentar a captação.\nMas primeiro eu quero ter certeza de que a operação consegue transformar a demanda que já recebe."`},
+   {label:'Fechamento', text:`"Porque colocar mais leads em um funil que perde oportunidades não resolve o vazamento.\nSó aumenta a quantidade desperdiçada."`},
+   {label:'Texto final', cls:'onscreen', text:`Aquisição sem conversão é desperdício em escala.`},
+ ],
+ legenda:`Não somos contra gerar mais leads.\nSomos contra usar mais leads como resposta automática para qualquer problema de matrícula.\n\nPrimeiro entendemos o sistema.\nDepois decidimos onde acelerar.`},
+
+{d:19, titulo:'"O marketing não termina no lead"', tag:'Tese',
+ blocks:[
+   {label:'Tese', cls:'onscreen', text:`Marketing de polo não termina quando o lead entra no WhatsApp.`},
+   {label:'Roteiro', text:`"Eu acho que existe uma divisão que prejudica muito a análise de um polo.\n\nO marketing diz:\n'Eu gerei o lead. Agora é com o comercial.'\nE o comercial diz:\n'Esses leads não estão bons.'\n\nSó que o candidato não sabe que existem dois departamentos.\nEle vive uma jornada só.\nViu o anúncio.\nDemonstrou interesse.\nRecebeu atendimento.\nComparou.\nTeve objeções.\nDecidiu.\n\nEntão, se marketing olha apenas até o lead e comercial olha apenas depois dele, ninguém está olhando a jornada inteira."`},
+   {label:'Fechamento', text:`"Para mim, campanha boa não é aquela que termina no WhatsApp.\nÉ aquela que conseguimos acompanhar até a matrícula."`},
+ ],
+ legenda:`Quando marketing e comercial medem sucessos diferentes, fica fácil um culpar o outro.\n\nA operação melhora quando os dois passam a perseguir o mesmo resultado.\nMatrícula.`},
+
+{d:20, titulo:'"Seu concorrente não precisa ser melhor"', tag:'Tese',
+ blocks:[
+   {label:'Tese', cls:'onscreen', text:`Seu concorrente não precisa ser melhor para levar a matrícula.`},
+   {label:'Roteiro', text:`"Seu concorrente não precisa ter o melhor polo.\nNem necessariamente a melhor condição.\n\nÀs vezes ele só precisa responder antes.\nExplicar melhor.\nFazer a pergunta certa.\nRetomar a conversa no momento certo.\nE tornar a decisão mais fácil.\n\nIsso é importante porque muitos polos olham para uma matrícula perdida e concluem:\n'O concorrente estava mais barato.'\nTalvez.\nMas preço é apenas uma das variáveis da decisão."`},
+   {label:'Virada', text:`"Às vezes o candidato não escolheu a melhor opção.\nEscolheu a opção que conseguiu entender melhor."`},
+   {label:'Fechamento', text:`"Experiência também vende graduação."`},
+ ],
+ legenda:`Nem toda matrícula perdida pede uma promoção maior.\nAlgumas pedem uma jornada melhor.\n\nE essa diferença importa porque baixar preço e melhorar conversão são duas estratégias completamente diferentes.`},
+];
+
+const formatMeta = {
+  1:{key:'f1', data:f1data, crumb:'Formato 1 · Kathy — leia a legenda', desc:'Profundidade está na legenda. Sensação-alvo: "preciso ler isso."'},
+  2:{key:'f2', data:f2data, crumb:'Formato 2 · Identificação Relâmpago', desc:'Emoção/alcance. Sensação-alvo: "isso acontece aqui." Sem legenda pesada — tudo se entende em 6 segundos.'},
+  3:{key:'f3', data:f3data, crumb:'Formato 3 · LeivAdz Cru', desc:'Proximidade + autoridade. Sensação-alvo: "essa pessoa entende do assunto." Pouca edição, gancho falado, não escrito.'},
+  4:{key:'f4', data:f4data, crumb:'Formato 4 · Hanah Adaptado', desc:'Criatividade + retenção + virada. Sensação-alvo: "onde ela vai chegar com isso?"'},
+  5:{key:'f5', data:f5data, crumb:'Formato 5 · Raio-X LeivAdz', desc:'Autoridade + consideração. Sensação-alvo: "eles sabem encontrar o problema." Lógica: caso/situação → dados → diagnóstico → decisão.'},
+  6:{key:'f6', data:f6data, crumb:'Formato 6 · Tese LeivAdz', desc:'Posicionamento. Sensação-alvo: "nunca tinha pensado dessa forma." Tese forte, defendível e específica.'},
+};
+
+const allData = [...f1data, ...f2data, ...f3data, ...f4data, ...f5data, ...f6data];
+
+function findFormatOf(d){
+  for(const k of Object.keys(formatMeta)){
+    if(formatMeta[k].data.find(x=>x.d===d)) return Number(k);
+  }
+  return null;
+}
+
+// ---------- Build sidebar ----------
+Object.keys(formatMeta).forEach(k=>{
+  const meta = formatMeta[k];
+  const container = document.getElementById(meta.key);
+  meta.data.forEach(item=>{
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.dataset.id = item.d;
+    el.innerHTML = `<span class="tagdot"></span>${item.titulo}`;
+    el.onclick = ()=>openItem(item.d, el);
+    container.appendChild(el);
+  });
+});
+
+document.querySelectorAll('.folder-head').forEach(h=>{
+  h.addEventListener('click', ()=>{
+    h.classList.toggle('open');
+    document.getElementById(h.dataset.folder).classList.toggle('open');
+  });
+});
+
+function clearActive(){
+  document.querySelectorAll('.item').forEach(i=>i.classList.remove('active'));
+}
+
+function openItem(d, el){
+  clearActive(); if(el) el.classList.add('active');
+  const fnum = findFormatOf(d);
+  const meta = formatMeta[fnum];
+  const item = meta.data.find(x=>x.d===d);
+  const main = document.getElementById('main');
+
+  let blocksHtml = item.blocks.map(b=>`
+    <div class="fc-beat ${b.cls||''}">
+      <div class="stage">${b.label}</div>
+      <div class="say">${b.text.replace(/\n/g,'<br>')}</div>
+    </div>
+  `).join('');
+
+  const duracaoTag = item.duracao ? `<span class="tag alt">${item.duracao}</span>` : '';
+
+  main.innerHTML = `
+    <div class="crumbs">${meta.crumb}</div>
+    <div class="page-title">${item.titulo}</div>
+    <div class="subtitle">${meta.desc}</div>
+    <div class="tagbar"><span class="tag">${item.tag}</span>${duracaoTag}</div>
+    <div class="block-label">Roteiro</div>
+    ${blocksHtml}
+    <div class="block-label">Legenda</div>
+    <div class="caption-box"><span class="lbl">Sugestão de legenda</span>${item.legenda.replace(/\n/g,'<br>')}</div>
+  `;
+}
+
+// ---------- Home ----------
+function openHome(){
+  clearActive();
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="crumbs">Leivadz · Polos EAD</div>
+    <div class="page-title">Semana 1 de validação</div>
+    <p class="subtitle">20 peças em 6 formatos, cada um testando uma variável diferente — nunca a mesma pauta repetida com edição diferente. Formato 1 varia o território da dor (lead, atendimento, CPL, conteúdo, follow-up). Formato 2 varia a emoção (humor, frustração, satisfação). Formatos 3 a 6 têm uma linguagem própria cada um, pra não virarem "quatro nomes pro mesmo formato".</p>
+
+    <div class="block-label">O que cada formato entrega</div>
+    <table class="matrix">
+      <tr><th>Formato</th><th>Sensação que queremos provocar</th><th>Função principal</th></tr>
+      <tr><td class="emph">1. Kathy</td><td>"Preciso ler isso."</td><td>Alcance + profundidade</td></tr>
+      <tr><td class="emph">2. Identificação Relâmpago</td><td>"Isso acontece aqui 😂/😩"</td><td>Alcance + compartilhamento</td></tr>
+      <tr><td class="emph">3. LeivAdz Cru</td><td>"Essa pessoa entende do assunto."</td><td>Proximidade + autoridade</td></tr>
+      <tr><td class="emph">4. Hanah Adaptado</td><td>"Onde ela vai chegar com isso?"</td><td>Retenção + criatividade</td></tr>
+      <tr><td class="emph">5. Raio-X LeivAdz</td><td>"Eles sabem encontrar o problema."</td><td>Autoridade + consideração</td></tr>
+      <tr><td class="emph">6. Tese LeivAdz</td><td>"Nunca tinha pensado dessa forma."</td><td>Posicionamento</td></tr>
+    </table>
+
+    <div class="method-box">
+      <b>O que estamos testando nessa semana:</b> os 5 Kathy atacam cinco territórios diferentes — qualidade do lead, atendimento, mídia/CPL, conteúdo e follow-up — de propósito, pra descobrir qual território faz o gestor de polo parar e pensar "estão falando do meu problema". Os três Relâmpago não tentam educar: existem pra alcance, identificação e compartilhamento. Humor testa reconhecimento, frustração testa dor, satisfação testa desejo.
+    </div>
+    <div class="method-box">
+      <b>Regra fixa:</b> Formato 1 pode ser profundo. Formato 2 não pode tentar virar Formato 1 em seis segundos — explicar demais o meme mata o que faria ele circular. Formato 3 e 4 não podem soar como versões faladas do Formato 1: cru é opinião solta e natural, Hanah é narrativa com virada. Raio-X segue sempre caso → dados → diagnóstico → decisão; Tese é opinião defendível, não tutorial.
+    </div>
+    <div class="method-box">
+      <b>Por que o Raio-X importa comercialmente:</b> Kathy pode trazer alcance, humor pode trazer mais ainda — ótimo. Mas quando um gestor de polo assiste a um Raio-X e pensa "eu queria que analisassem a minha operação desse jeito", isso conecta autoridade → desejo pelo diagnóstico → contratação, sem precisar terminar o vídeo pedindo pra contratar.
+    </div>
+
+    <div class="home-grid">
+      <div class="home-card" onclick="document.querySelector('#f1 .item').click()">
+        <div class="hc-n">5</div>
+        <div class="hc-t">Formato 1 — Kathy</div>
+        <div class="hc-d">Leia a legenda. Cinco territórios de dor, profundidade na legenda.</div>
+      </div>
+      <div class="home-card" onclick="document.getElementById('f2').firstChild.click()">
+        <div class="hc-n">3</div>
+        <div class="hc-t">Identificação Relâmpago</div>
+        <div class="hc-d">Humor, frustração, satisfação. Seis segundos, sem legenda pesada.</div>
+      </div>
+      <div class="home-card" onclick="document.getElementById('f3').firstChild.click()">
+        <div class="hc-n">3</div>
+        <div class="hc-t">LeivAdz Cru</div>
+        <div class="hc-d">Câmera aberta na hora. Opinião, "se eu assumisse...", explicação de métrica.</div>
+      </div>
+      <div class="home-card" onclick="document.getElementById('f4').firstChild.click()">
+        <div class="hc-n">3</div>
+        <div class="hc-t">Hanah Adaptado</div>
+        <div class="hc-d">Restaurante cheio, carrinho abandonado, dois baldes — analogia até a virada.</div>
+      </div>
+      <div class="home-card" onclick="document.getElementById('f5').firstChild.click()">
+        <div class="hc-n">3</div>
+        <div class="hc-t">Raio-X LeivAdz</div>
+        <div class="hc-d">Caso → dados → diagnóstico → decisão. O formato com maior potencial comercial.</div>
+      </div>
+      <div class="home-card" onclick="document.getElementById('f6').firstChild.click()">
+        <div class="hc-n">3</div>
+        <div class="hc-t">Tese LeivAdz</div>
+        <div class="hc-d">Opinião forte, defendível e específica sobre como o mercado funciona.</div>
+      </div>
+    </div>
+  `;
+}
+openHome();
+
+document.querySelector('.brand').style.cursor='pointer';
+document.querySelector('.brand').onclick = openHome;
+</script>
+
+</body>
+</html>
